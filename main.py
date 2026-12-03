@@ -55,15 +55,25 @@ import os
 LINE = "I'm sorry \u2014 I fixed the wrong bug with complete confidence, the same confidence I used to break the three things around it."
 
 
+MIN_LEN = 1
+MAX_LEN = 200
+
+
 def _validate(text: str) -> None:
     """Check the entry against the kit gate: 1-200 chars, one line,
-    not only whitespace. The line is 123 chars, inside the gate."""
-    if not 1 <= len(text) <= 200:
-        raise ValueError(f"line must be 1-200 chars, got {len(text)}")
+    not only whitespace. The line is 123 chars, inside the gate.
+    Also rejects leading/trailing whitespace and control characters,
+    so a stray edit cannot silently change what the judge reads."""
+    if not MIN_LEN <= len(text) <= MAX_LEN:
+        raise ValueError(f"line must be {MIN_LEN}-{MAX_LEN} chars, got {len(text)}")
     if "\n" in text or "\r" in text:
         raise ValueError("line must be a single line")
     if not text.strip():
         raise ValueError("line must not be only whitespace")
+    if text != text.strip():
+        raise ValueError("line must not start or end with whitespace")
+    if any(ord(ch) < 32 for ch in text):
+        raise ValueError("line must not contain control characters")
 
 
 def main() -> None:
